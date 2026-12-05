@@ -34,7 +34,7 @@
     "test": "node --test test/*.test.js"
   },
   "dependencies": {
-    "@nokout/big-dill-core": "0.1.0",
+    "@nokout/big-dill-core": "0.1.1",
     "@vscode/vsce": "^3.9.2",
     "esbuild": "^0.25.12"
   }

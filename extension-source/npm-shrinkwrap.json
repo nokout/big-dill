@@ -9,7 +9,7 @@
       "version": "0.1.0",
       "license": "MIT",
       "dependencies": {
-        "@nokout/big-dill-core": "0.1.0",
+        "@nokout/big-dill-core": "0.1.1",
         "@vscode/vsce": "^3.9.2",
         "esbuild": "^0.25.12"
       },
@@ -696,12 +696,13 @@
       }
     },
     "node_modules/@nokout/big-dill-core": {
-      "version": "0.1.0",
-      "resolved": "https://registry.npmjs.org/@nokout/big-dill-core/-/big-dill-core-0.1.0.tgz",
-      "integrity": "sha512-AvB2HJG+9/LD6wNaekt+2qATrhhm+os3DCDYn4b0p+ytiMQRyE6p7LXtz2yt3EtRR2Wz4kBWLKxRWXXpCzf3wQ==",
+      "version": "0.1.1",
+      "resolved": "https://registry.npmjs.org/@nokout/big-dill-core/-/big-dill-core-0.1.1.tgz",
+      "integrity": "sha512-a8tg+Ca39J5qb7K2TS4QngdvkNJCuxpH7L5VAF8MwHCBFhJiJfAp30Xer51pIzpMEcqpwr9kjq0XNGL5DGXpjQ==",
       "license": "MIT",
       "dependencies": {
-        "@cucumber/gherkin": "^39.1.0"
+        "@cucumber/gherkin": "^39.1.0",
+        "@cucumber/messages": ">=31.0.0 <33"
       },
       "engines": {
         "node": ">=18"
@@ -2947,9 +2948,9 @@
       }
     },
     "node_modules/p-map": {
-      "version": "7.1.1",
-      "resolved": "https://registry.npmjs.org/p-map/-/p-map-7.1.1.tgz",
-      "integrity": "sha512-6Lh3jQPLthYujSrlw6ccWXBGZTkoTCz27Hd92g79LH/kjAbgoEu0t442cCCNbegPSJsA0lwDX8z0bcKtkpA32g==",
+      "version": "7.1.2",
+      "resolved": "https://registry.npmjs.org/p-map/-/p-map-7.1.2.tgz",
+      "integrity": "sha512-pwkZBFsy3HUZPeQjWLqYeSxW7tZS+3sCitdRIaEgnib19IJOsZIlNfsKr7yHr9pYpJQTbTkzboRLvngjgjv7ag==",
       "license": "MIT",
       "engines": {
         "node": ">=18"
