@@ -1,6 +1,6 @@
 {
   "name": "@nokout/big-dill-core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Headless engine for pytest-bdd tooling: Gherkin parsing, structural linting, formatting, step indexing, and the pytest discovery/execution protocol. No editor dependency.",
   "license": "MIT",
   "author": "Nigel O'Keefe",
@@ -46,7 +46,8 @@
     "prepublishOnly": "npm run compile"
   },
   "dependencies": {
-    "@cucumber/gherkin": "^39.1.0"
+    "@cucumber/gherkin": "^39.1.0",
+    "@cucumber/messages": ">=31.0.0 <33"
   },
   "devDependencies": {
     "@types/jest": "^30.0.0",
