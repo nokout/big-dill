@@ -28,3 +28,6 @@ Thumbs.db
 # Git worktrees
 .worktrees/
 **/.claude
+
+# Generated at pack time from extension/
+extension-source/extension/

@@ -1,0 +1,41 @@
+{
+  "name": "@nokout/big-dill-extension",
+  "version": "0.1.0",
+  "description": "The Big Dill VS Code extension as source: build the .vsix locally, or run it in development mode.",
+  "license": "MIT",
+  "author": "Nigel O'Keefe",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nokout/big-dill",
+    "directory": "extension-source"
+  },
+  "homepage": "https://github.com/nokout/big-dill/blob/main/extension-source/README.md",
+  "bugs": {
+    "url": "https://github.com/nokout/big-dill/issues"
+  },
+  "bin": {
+    "big-dill-extension": "bin/cli.js"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "extension",
+    "npm-shrinkwrap.json"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "prepack": "node scripts/assemble.js",
+    "shrinkwrap": "node scripts/shrinkwrap.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@nokout/big-dill-core": "0.1.1",
+    "@vscode/vsce": "^3.9.2",
+    "esbuild": "^0.25.12"
+  }
+}
