@@ -6,6 +6,7 @@ on:
       - 'v*'         # extension release
       - 'plugin-v*'  # pytest plugin release
       - 'core-v*'    # core release
+      - 'extension-src-v*'  # extension source package release
   workflow_dispatch:
     inputs:
       publish:
@@ -60,6 +61,9 @@ jobs:
           python -m pip install -e ./pytest-plugin
           python -m pytest -q pytest-plugin
 
+      - name: Source package tests
+        run: npm test -w @nokout/big-dill-extension
+
       # Everything shippable is staged flat in release/ so downstream jobs and
       # the Release have one predictable directory to work with.
       - name: Build release artifacts
@@ -69,6 +73,7 @@ jobs:
           version="${GITHUB_REF_NAME#v}"
           version="${version#plugin-v}"
           version="${version#core-v}"
+          version="${version#extension-src-v}"
 
           # --no-rewrite-relative-links keeps the README pointing at the images
           # packaged inside the VSIX, which is what the extension details pane
@@ -81,10 +86,13 @@ jobs:
               -o "../release/big-dill-${version}.vsix" )
           python -m build --outdir release ./pytest-plugin
           ( cd core && npm pack --pack-destination ../release )
+          ( cd extension-source && npm pack --pack-destination ../release )
           ( cd extension && npm sbom --sbom-format cyclonedx --omit dev ) \
             > release/sbom-extension.cdx.json
           ( cd core && npm sbom --sbom-format cyclonedx --omit dev ) \
             > release/sbom-core.cdx.json
+          ( cd extension-source && npm sbom --sbom-format cyclonedx --omit dev ) \
+            > release/sbom-extension-source.cdx.json
 
           ( cd release && sha256sum -- * > SHA256SUMS.txt )
           echo "--- staged:"; ls -l release
@@ -201,6 +209,18 @@ jobs:
       # (owner/repo) rather than a local file, and tries to git-clone it.
       - name: Validate core package (dry run)
         run: npm publish ./release/nokout-big-dill-core-*.tgz --dry-run
+
+      - name: Files that would be published to npm (extension source)
+        run: |
+          {
+            echo '### npm payload (@nokout/big-dill-extension)'
+            echo '```'
+            tar -tzf release/nokout-big-dill-extension-*.tgz
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Validate extension source package (dry run)
+        run: npm publish ./release/nokout-big-dill-extension-*.tgz --dry-run
 
       - name: Verify checksums
         working-directory: release
@@ -342,3 +362,36 @@ jobs:
         uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # v1.14.2
         with:
           packages-dir: dist-pypi
+
+      # The extension source package goes last: until its first publish and
+      # trusted publisher exist, a failure here must not block core or PyPI.
+      # Same verify-then-publish approach as the core steps above.
+      - name: Verify extension source package matches the attested build artifact
+        run: |
+          cd extension-source
+          built_sha=$(grep 'nokout-big-dill-extension-.*\.tgz' ../release/SHA256SUMS.txt | awk '{print $1}')
+          mkdir -p /tmp/verify-pack-source
+          npm pack --silent --pack-destination /tmp/verify-pack-source
+          fresh_sha=$(sha256sum /tmp/verify-pack-source/nokout-big-dill-extension-*.tgz | awk '{print $1}')
+          echo "attested (build job): $built_sha"
+          echo "fresh (this job):     $fresh_sha"
+          if [ "$built_sha" != "$fresh_sha" ]; then
+            echo "::error::source package contents differ between the build and publish jobs — refusing to publish an unattested artifact"
+            exit 1
+          fi
+          rm -rf /tmp/verify-pack-source
+
+      - name: Publish extension source package to npm
+        run: |
+          cd extension-source
+          if npm publish --provenance 2>&1 | tee /tmp/npm-publish-source.log; then
+            exit 0
+          fi
+          if grep -qi 'cannot publish over the previously published version' /tmp/npm-publish-source.log; then
+            echo "::notice::@nokout/big-dill-extension is already published at this version — treating as success."
+            exit 0
+          fi
+          echo "::group::npm debug log"
+          cat "$HOME"/.npm/_logs/*-debug-0.log 2>/dev/null || true
+          echo "::endgroup::"
+          exit 1
