@@ -48,7 +48,7 @@ def pytest_collection_modifyitems(session, config, items):
         item._bdd_feature_path = feature_path
         item._bdd_scenario_name = scenario.name  # default: plain scenario name
 
-        # pytest-bdd 8.x stores example row values under the '_pytest_bdd_example'
+        # pytest-bdd stores example row values under the '_pytest_bdd_example'
         # key inside callspec.params, not at the top level.
         raw_params = item.callspec.params if hasattr(item, "callspec") else {}
         example_params = raw_params.get('_pytest_bdd_example', {})
@@ -214,7 +214,7 @@ def _lint_feature_file(
 
     diagnostics: list[LintDiagnostic] = []
 
-    # feature.scenarios is an OrderedDict in pytest-bdd 8.x
+    # feature.scenarios is an OrderedDict
     scenarios = feature.scenarios.values() if isinstance(feature.scenarios, dict) else feature.scenarios
 
     for scenario in scenarios:

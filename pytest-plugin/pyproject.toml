@@ -20,8 +20,8 @@ classifiers = [
 ]
 
 dependencies = [
-    "pytest>=7",
-    "pytest-bdd>=6",
+    "pytest>=9",
+    "pytest-bdd>=9",
     # lint_runner imports `parse` directly; it currently arrives transitively via
     # pytest-bdd, but that is not a guarantee we should rely on.
     "parse>=1.19",

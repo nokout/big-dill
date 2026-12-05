@@ -1,14 +1,22 @@
 """Step discovery must read both of pytest's private fixture registry layouts."""
 from types import SimpleNamespace
 
+import pytest
+
+from pytest_big_dill import step_registry
 from pytest_big_dill.step_registry import collect_step_definitions
+
+
+@pytest.fixture(autouse=True)
+def _fake_step_contexts(monkeypatch):
+    monkeypatch.setattr(step_registry, "step_context_for", lambda func: getattr(func, "context", None))
 
 
 def _step(pattern):
     def func():
         pass
 
-    func._pytest_bdd_step_context = SimpleNamespace(
+    func.context = SimpleNamespace(
         type="given", parser=SimpleNamespace(name=pattern), step_func=func
     )
     return SimpleNamespace(func=func)

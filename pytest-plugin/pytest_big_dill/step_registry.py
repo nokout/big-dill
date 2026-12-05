@@ -15,12 +15,12 @@ _PARAM_RE = re.compile(r'\{(\w+)(?::(\w+))?\}')
 def _get_pattern_string(parser) -> str | None:
     """Extract the raw format string from a pytest-bdd StepParser.
 
-    In pytest-bdd 8.x the format string is always stored on ``parser.name``
+    The format string is stored on ``parser.name``
     (defined in the base ``StepParser.__init__``).  For ``parse``/``cfparse``
     parsers the compiled inner parser also exposes ``parser.parser._format``,
     which holds the same value.
 
-    Probe findings (pytest-bdd 8.1.0):
+    Probe findings (first made on pytest-bdd 8.1.0):
     - ``parser._parser`` does NOT exist; the attribute is ``parser.parser``
       (only on parse/cfparse subclasses).
     - ``parser.name`` is always the raw format string and is the simplest
