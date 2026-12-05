@@ -87,6 +87,25 @@ jobs:
         run: npm audit --audit-level=high
         working-directory: extension
 
+  npm-audit-source-package:
+    name: npm audit (source package shrinkwrap)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 20
+      # Users of @nokout/big-dill-extension get the versions pinned in its
+      # shrinkwrap, not those in the root lockfile audited above. npm ignores a
+      # shrinkwrap inside a workspace, so audit a copy outside the repository.
+      # On failure: npm run shrinkwrap -w @nokout/big-dill-extension, then release.
+      - name: Audit shrinkwrapped dependencies
+        run: |
+          scratch="$(mktemp -d)"
+          cp extension-source/package.json extension-source/npm-shrinkwrap.json "$scratch"
+          cd "$scratch"
+          npm audit --audit-level=high
+
   pip-audit:
     name: pip-audit (plugin)
     runs-on: ubuntu-latest
