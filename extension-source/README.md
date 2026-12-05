@@ -41,6 +41,12 @@ editor with the extension loaded from that copy.
 An existing copy is reused. The command refuses to write into a non-empty folder
 it did not create.
 
+## Known limitation
+
+With `@nokout/big-dill-core` 0.1.0, a build can fail with
+`Could not resolve "@cucumber/messages"` if npm does not hoist that package, for
+example with `--install-strategy=nested`. The default `npx` layout is unaffected.
+
 ## Editors
 
 Without `--editor`, the first of `code`, `code-insiders`, `codium` and the
