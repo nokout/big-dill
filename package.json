@@ -6,7 +6,8 @@
   "license": "MIT",
   "workspaces": [
     "core",
-    "extension"
+    "extension",
+    "extension-source"
   ],
   "scripts": {
     "// version": "Never published (private: true), but npm sbom needs some version to generate a PURL for the workspace root — without one, `npm sbom` fails for every workspace member with EINVALIDPURLTYPE, not just this package.",
