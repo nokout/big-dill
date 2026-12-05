@@ -19,7 +19,8 @@
   "files": [
     "bin",
     "lib",
-    "extension"
+    "extension",
+    "npm-shrinkwrap.json"
   ],
   "engines": {
     "node": ">=20"
