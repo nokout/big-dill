@@ -5,6 +5,7 @@ from __future__ import annotations
 import inspect
 import re
 
+from .bdd_compat import step_context_for
 from .docstring_utils import get_summary, parse_tags
 from .step_types import StepType
 
@@ -105,6 +106,27 @@ def _enrich_step_func(step_func, parameters: list[dict]) -> dict:
     }
 
 
+def _iter_fixture_defs(fixture_manager):
+    """Yield every FixtureDef pytest knows about.
+
+    pytest has no public API for this. Before 9.2 the registry was
+    ``name -> [defs]``; from 9.2 it is ``name -> {node -> [defs]}``, plus a
+    second map keyed by node id for plugins using the deprecated API.
+    """
+    flat = getattr(fixture_manager, '_arg2fixturedefs', None)
+    if flat is not None:
+        for fixturedefs in flat.values():
+            yield from fixturedefs
+        return
+
+    by_node = fixture_manager._arg2node2fixturedefs
+    by_nodeid = getattr(fixture_manager, '_arg2nodeid2fixturedefs', {})
+    for registry in (by_node, by_nodeid):
+        for scoped in registry.values():
+            for fixturedefs in scoped.values():
+                yield from fixturedefs
+
+
 def collect_step_definitions(session) -> list[dict]:
     """Return a list of step definition dicts suitable for JSON serialisation.
 
@@ -118,10 +140,10 @@ def collect_step_definitions(session) -> list[dict]:
         tags:        list of lowercased tag strings from the Tags: section
         param_types: deduplicated list of StepType/StepEnum class names
 
-    In pytest-bdd 8.x, step definitions are registered as fixtures whose
-    names start with ``pytestbdd_stepdef_``.  The fixture function
-    (``step_function_marker``) has ``_pytest_bdd_step_context`` set on it
-    directly — NOT on the original step function passed to ``@given``/etc.
+    pytest-bdd registers step definitions as fixtures whose names start with
+    ``pytestbdd_stepdef_``.  Its metadata belongs to the fixture function
+    (``step_function_marker``) — NOT to the original step function passed to
+    ``@given``/etc.
     """
     step_types = collect_step_type_classes()
     definitions: list[dict] = []
@@ -133,50 +155,49 @@ def collect_step_definitions(session) -> list[dict]:
     # pytest-bdd can register the same step under multiple fixture names (e.g. _1 suffixes)
     seen_patterns: set[tuple[str, str]] = set()
 
-    for fixturedefs in fm._arg2fixturedefs.values():
-        for fd in fixturedefs:
-            ctx = getattr(fd.func, '_pytest_bdd_step_context', None)
-            if ctx is None:
-                continue
+    for fd in _iter_fixture_defs(fm):
+        ctx = step_context_for(fd.func)
+        if ctx is None:
+            continue
 
-            pattern = _get_pattern_string(ctx.parser)
-            if pattern is None:
-                continue
+        pattern = _get_pattern_string(ctx.parser)
+        if pattern is None:
+            continue
 
-            keyword = ctx.type or 'step'
-            key = (keyword, pattern)
-            if key in seen_patterns:
-                continue
-            seen_patterns.add(key)
+        keyword = ctx.type or 'step'
+        key = (keyword, pattern)
+        if key in seen_patterns:
+            continue
+        seen_patterns.add(key)
 
-            parameters = []
-            for match in _PARAM_RE.finditer(pattern):
-                param_name = match.group(1)
-                type_name = match.group(2)
-                if type_name and type_name in step_types:
-                    cls = step_types[type_name]
-                    parameters.append({
-                        'name': param_name,
-                        'type_name': type_name,
-                        'suggested_values': cls.suggested_values(),
-                        'has_validator': cls.validate.__func__ is not StepType.validate.__func__,
-                    })
-                else:
-                    parameters.append({
-                        'name': param_name,
-                        'type_name': type_name or '',
-                        'suggested_values': [],
-                        'has_validator': False,
-                    })
+        parameters = []
+        for match in _PARAM_RE.finditer(pattern):
+            param_name = match.group(1)
+            type_name = match.group(2)
+            if type_name and type_name in step_types:
+                cls = step_types[type_name]
+                parameters.append({
+                    'name': param_name,
+                    'type_name': type_name,
+                    'suggested_values': cls.suggested_values(),
+                    'has_validator': cls.validate.__func__ is not StepType.validate.__func__,
+                })
+            else:
+                parameters.append({
+                    'name': param_name,
+                    'type_name': type_name or '',
+                    'suggested_values': [],
+                    'has_validator': False,
+                })
 
-            # Use the original step function (from context) for enrichment metadata
-            step_func = getattr(ctx, 'step_func', fd.func)
-            enrichment = _enrich_step_func(step_func, parameters)
-            definitions.append({
-                'keyword': keyword,
-                'pattern': pattern,
-                'parameters': parameters,
-                **enrichment,
-            })
+        # Use the original step function (from context) for enrichment metadata
+        step_func = getattr(ctx, 'step_func', fd.func)
+        enrichment = _enrich_step_func(step_func, parameters)
+        definitions.append({
+            'keyword': keyword,
+            'pattern': pattern,
+            'parameters': parameters,
+            **enrichment,
+        })
 
     return definitions

@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from . import bridge
+from .bdd_compat import scenario_for
 from .hookspec import BigDillHookSpec
 from .lint_runner import interpolate_scenario, validate_step_params
 from .lint_types import LintDiagnostic
@@ -30,9 +31,7 @@ def pytest_addoption(parser):
 def pytest_collection_modifyitems(session, config, items):
     """Attach BDD metadata to pytest-bdd items and resolve custom display names."""
     for item in items:
-        # pytest-bdd 8.x stores the ScenarioTemplate on the test function as __scenario__
-        obj = getattr(item, "_obj", None)
-        scenario = getattr(obj, "__scenario__", None)
+        scenario = scenario_for(getattr(item, "_obj", None))
 
         if scenario is None:
             continue  # not a pytest-bdd item
